@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
+import "./App.css";
 
 export default function App() {
-  const [notes, setNotes] = useState([]);
+  // ✅ Initialize from localStorage (IMPORTANT FIX)
+  const [notes, setNotes] = useState(() => {
+    return JSON.parse(localStorage.getItem("notes")) || [];
+  });
+
   const [text, setText] = useState("");
   const [editingId, setEditingId] = useState(null);
 
-  useEffect(() => {
-    const savedNotes = JSON.parse(localStorage.getItem("notes")) || [];
-    setNotes(savedNotes);
-  }, []);
-
+  // ✅ Sync to localStorage on change
   useEffect(() => {
     localStorage.setItem("notes", JSON.stringify(notes));
   }, [notes]);
@@ -18,7 +19,11 @@ export default function App() {
     if (!text.trim()) return;
 
     if (editingId) {
-      setNotes(notes.map(n => (n.id === editingId ? { ...n, text } : n)));
+      setNotes(
+        notes.map(n =>
+          n.id === editingId ? { ...n, text } : n
+        )
+      );
       setEditingId(null);
     } else {
       setNotes([...notes, { id: Date.now(), text }]);
@@ -27,21 +32,19 @@ export default function App() {
     setText("");
   };
 
-  const handleEdit = (note) => {
+  const handleEdit = note => {
     setText(note.text);
     setEditingId(note.id);
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = id => {
     setNotes(notes.filter(n => n.id !== id));
   };
 
   return (
     <div className="bg-gray-50 flex justify-center items-start min-h-[100svh] py-10">
-
       <div className="w-[560px] bg-red-100 rounded-2xl shadow-xl border border-gray-200 p-8">
 
-        {/* HEADER */}
         <h1 className="text-2xl font-semibold text-purple-500">
           Notes CRUD (localStorage)
         </h1>
@@ -60,7 +63,7 @@ export default function App() {
               type="text"
               placeholder="Enter a note"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={e => setText(e.target.value)}
               className="flex-1 h-12 rounded-xl border border-gray-200 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
 
@@ -90,7 +93,9 @@ export default function App() {
                   key={note.id}
                   className="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3"
                 >
-                  <span className="text-sm text-gray-900">{note.text}</span>
+                  <span className="text-sm text-gray-900">
+                    {note.text}
+                  </span>
 
                   <div className="flex gap-2">
                     <button
